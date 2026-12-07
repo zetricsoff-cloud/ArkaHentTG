@@ -81,6 +81,7 @@ as Telegram videos, with the same 10 MB per-file limit. Invalid, unsupported,
 or oversized media are skipped without interrupting other posts. Video URLs
 are accepted from RSS/Atom enclosures, booru and Yande.re posts, NSFW Reddit
 posts, and sensitive X posts when the source provides a direct MP4 variant.
+The same media URL is de-duplicated across sources and sent only once.
 
 ## Setup
 

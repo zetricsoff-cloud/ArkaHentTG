@@ -264,6 +264,15 @@ def _is_mp4_url(value: str) -> bool:
     return urlsplit(value).path.casefold().endswith(".mp4")
 
 
+def _media_identity(media_url: str) -> str:
+    parsed = urlsplit(media_url)
+    canonical_url = (
+        f"{parsed.scheme.casefold()}://{parsed.netloc.casefold()}"
+        f"{parsed.path.rstrip('/')}"
+    )
+    return hashlib.sha256(canonical_url.encode("utf-8")).hexdigest()
+
+
 def _item(
     source: str,
     item_id: str,
@@ -292,7 +301,10 @@ def _item(
         return None
 
     unique_id = item_id.strip() or source_url
-    key = hashlib.sha256(f"{source}:{unique_id}".encode("utf-8")).hexdigest()
+    key_source = _media_identity(image_url) if _is_http_url(image_url) else (
+        hashlib.sha256(f"{source}:{unique_id}".encode("utf-8")).hexdigest()
+    )
+    key = key_source
     return FeedItem(
         key,
         source,
@@ -1120,12 +1132,13 @@ def _choose_items(
     newest_first: bool = False,
 ) -> list[FeedItem]:
     if newest_first:
-        unsent_items = [
-            item
-            for items in candidates.values()
-            for item in items
-            if item.key not in sent
-        ]
+        unsent_items = []
+        seen_keys = set(sent)
+        for items in candidates.values():
+            for item in items:
+                if item.key not in seen_keys:
+                    seen_keys.add(item.key)
+                    unsent_items.append(item)
         return sorted(unsent_items, key=lambda item: item.published, reverse=True)
 
     selected = []

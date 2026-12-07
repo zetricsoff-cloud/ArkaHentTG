@@ -711,6 +711,35 @@ class SourceItemTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(selected), 15)
         self.assertEqual(len({item.key for item in selected}), 15)
 
+    def test_cross_source_items_with_same_media_url_are_selected_once(self):
+        danbooru = _item(
+            "danbooru", "42", "Arknights art",
+            "https://cdn.example.com/art.jpg?width=120",
+            "https://danbooru.example/posts/42", "artist",
+        )
+        yandere = _item(
+            "yandere", "43", "Arknights art",
+            "https://CDN.EXAMPLE.COM/art.jpg",
+            "https://yande.re/post/show/43", "artist",
+        )
+        gelbooru = _item(
+            "gelbooru", "44", "Arknights art",
+            "https://other.example.com/different.jpg",
+            "https://gelbooru.example/post/44", "artist",
+        )
+
+        selected = _choose_items(
+            {
+                "danbooru": [danbooru],
+                "yandere": [yandere],
+                "gelbooru": [gelbooru],
+            },
+            set(),
+        )
+
+        self.assertEqual(len(selected), 2)
+        self.assertEqual(len({item.key for item in selected}), 2)
+
     def test_selects_all_when_fewer_than_ten_new_items_exist(self):
         candidates = [
             _item(
