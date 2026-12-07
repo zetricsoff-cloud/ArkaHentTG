@@ -3,7 +3,7 @@
 Telegram bot that finds and republishes NSFW Arknights artwork from configured
 sources. It checks sources at startup, polls Yande.re every 10 minutes, and
 checks other configured sources hourly. New items are tracked in SQLite and
-sent in media groups of at most 10 images.
+sent in media groups of at most 10 items.
 
 ## NSFW and age filters
 
@@ -28,6 +28,23 @@ content settings where available.
 
 - **Yande.re** — enabled by default; searches Arknights posts rated explicit,
   checks the rolling last 30 days, and polls every 10 minutes.
+- **Danbooru** — enabled by default; [JSON API](https://danbooru.donmai.us/wiki_pages/help%3Aapi),
+  explicit rating, and last-30-day pagination. Set `DANBOORU_USER_ID` to
+  identify the bot to the API; optional account credentials are supported.
+- **Gelbooru** — DAPI JSON search, explicit rating, and last-30-day pagination.
+  Requires `GELBOORU_USER_ID` and `GELBOORU_API_KEY`; enabled automatically
+  when both are set.
+- **Rule34.xxx** — DAPI JSON search, explicit rating, and last-30-day
+  pagination. Requires `RULE34_USER_ID` and `RULE34_API_KEY`; enabled
+  automatically when both are set. Its API terms prohibit advertisements and
+  paywalls in apps that serve its content.
+- **Konachan** — JSON API with explicit-rating filtering and last-30-day
+  pagination. Disabled by default because the API returned HTTP 403 during a
+  connectivity check; set `KONACHAN_ENABLED=true` only if your host can access
+  it.
+- **e621** — optional; requires an account with API access enabled and its
+  username/API key. See the [API documentation](https://e621.net/help/api).
+  This source is furry-focused and may have fewer Arknights results.
 - **Safebooru** — optional public DAPI; disabled by default. Only posts with
   `rating=e` can pass the filter.
 - **Reddit** — official Data API with OAuth app credentials; searches only the
@@ -41,20 +58,27 @@ content settings where available.
 - **Pixiv** — direct search/scraping is not implemented. Use an authorized
   official feed only; unofficial APIs are not used.
 
-API access, quotas, pricing, and content policies depend on each platform's
-current terms. The bot does not bypass access controls or limits.
+The booru APIs are queried at a conservative rate and paginated through recent
+posts (up to 30 pages per source) to find matching explicit-rated items from
+the last 30 days. API availability, quotas, authentication, and content
+policies depend on each platform's current terms. The bot does not bypass
+access controls or limits.
 
 ## Reposting
 
 `REPOST_ALLOWED_SOURCES` controls source-wide reposting. Set it to `all` or
-list selected sources (`safebooru`, `yandere`, `reddit`, `pinterest`, `x`,
-`feed`). Public API access does not grant permission to repost; configure this
-only for sources and works you are authorized to republish. Captions include
-the source link and artist attribution when available.
+list selected sources (`safebooru`, `yandere`, `danbooru`, `gelbooru`,
+`rule34`, `konachan`, `e621`, `reddit`, `pinterest`, `x`, `feed`). Public API
+access does not grant permission to repost; configure this only for sources
+and works you are authorized to republish. Captions include the source link
+and artist attribution when available.
 
 Images are buffered in memory and uploaded to Telegram (maximum 10 MB per
-image). Invalid or unsupported image URLs are skipped without interrupting
-other posts.
+image). Direct MP4 videos from supported feeds and sources are also uploaded
+as Telegram videos, with the same 10 MB per-file limit. Invalid, unsupported,
+or oversized media are skipped without interrupting other posts. Video URLs
+are accepted from RSS/Atom enclosures, booru and Yande.re posts, NSFW Reddit
+posts, and sensitive X posts when the source provides a direct MP4 variant.
 
 ## Setup
 
@@ -78,10 +102,12 @@ other posts.
    python bot.py
    ```
 
-   Yande.re is enabled by default. To enable Safebooru only if it provides
-   explicit-rated results, set `SAFEBOORU_ENABLED=true`. Configure optional
-   source credentials and settings in `.env.example`. Reddit requires OAuth
-   credentials and `REDDIT_SUBREDDITS`.
+   Yande.re and Danbooru are enabled by default. Gelbooru and Rule34.xxx
+   activate when their credentials are configured. e621 requires
+   `E621_ENABLED=true`, `E621_USERNAME`, and `E621_API_KEY`. Konachan and
+   Safebooru are disabled by default. Configure optional source credentials
+   and settings in `.env.example`. Reddit requires OAuth credentials and
+   `REDDIT_SUBREDDITS`.
 
 Keep bot and API credentials private. If a token is exposed, revoke it with
 the provider and replace it in the runtime environment.
