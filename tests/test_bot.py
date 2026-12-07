@@ -156,11 +156,41 @@ class SourceItemTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertIsNone(_build_item(*args, nsfw=False))
-        for age_tag in ("loli", "teen", "17 years old", "high school"):
+        for age_tag in (
+            "loli",
+            "teen",
+            "17 years old",
+            "age 12",
+            "kid",
+            "toddler",
+            "childlike",
+            "little girl",
+            "elementary school",
+            "high school",
+        ):
             with self.subTest(age_tag=age_tag):
                 self.assertIsNone(
                     _build_item(*args, nsfw=True, searchable_text=age_tag)
                 )
+        for excluded_tag in (
+            "furry",
+            "anthropomorphic",
+            "kemono",
+            "male",
+            "male_focus",
+            "1boy",
+            "2boys",
+            "yaoi",
+            "futanari",
+            "futa",
+        ):
+            with self.subTest(excluded_tag=excluded_tag):
+                self.assertIsNone(
+                    _build_item(*args, nsfw=True, searchable_text=excluded_tag)
+                )
+        self.assertIsNotNone(
+            _build_item(*args, nsfw=True, searchable_text="female")
+        )
         self.assertTrue(_build_item(*args, nsfw=True).nsfw)
 
     def test_booru_requires_explicit_rating_and_rejects_minor_tags(self):
@@ -185,6 +215,10 @@ class SourceItemTests(unittest.IsolatedAsyncioTestCase):
             **explicit,
             "tags": "arknights artist:artist_one loli",
         }
+        excluded_tags = {
+            **explicit,
+            "tags": "arknights artist:artist_one furry 1boy",
+        }
 
         item = _booru_item(explicit)
         self.assertIsNotNone(item)
@@ -197,6 +231,7 @@ class SourceItemTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(_booru_item(safe))
         self.assertIsNone(_booru_item(questionable))
         self.assertIsNone(_booru_item(minor_tag))
+        self.assertIsNone(_booru_item(excluded_tags))
         unknown_item = _booru_item({**explicit, "tags": "arknights"})
         self.assertIsNotNone(unknown_item)
         self.assertEqual(unknown_item.creator, "")

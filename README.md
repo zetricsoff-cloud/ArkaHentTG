@@ -16,11 +16,13 @@ Only items with an explicit NSFW signal are accepted:
 - RSS/Atom entries must include an NSFW marker such as `NSFW`, `explicit`,
   `hentai`, `porn`, `nude`, or `R18` in the title or tags.
 
-Items tagged with terms such as `loli`, `shota`, `underage`, `child`, `teen`,
-`high school`, `17 years old`, `cub`, `preteen`, `jailbait`, or `aged down` are
-rejected. These checks rely on source metadata and text; they cannot verify an
-image or catch missing/misleading labels. Review the channel manually and use
-adult-only sources and characters.
+Items tagged with terms such as `loli`, `shota`, `underage`, `child`, `kid`,
+`toddler`, `teen`, `high school`, `17 years old`, `cub`, `preteen`, `jailbait`,
+or `aged down` are rejected. Posts tagged as furry/anthro/kemono or with
+male-character tags such as `male`, `1boy`, `yaoi`, or `bara`, and futanari
+tags such as `futanari` or `futa` are also rejected. These checks rely on source
+metadata and text; they cannot verify an image or catch missing or misleading
+labels. Review the channel manually and use adult-only sources and characters.
 Restrict the Telegram channel to adults and apply the platform's sensitive
 content settings where available.
 

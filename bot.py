@@ -39,10 +39,20 @@ NSFW_CONTENT_TERMS = re.compile(
     re.I,
 )
 BLOCKED_AGE_TERMS = re.compile(
-    r"\b(?:loli(?:con)?|shota(?:con)?|underage|minors?|child(?:ren)?|cub|"
-    r"preteen|teen(?:age|ager)?|jailbait|aged\s+down|age\s+regression|"
-    r"young\s+(?:girl|boy|woman|man)|school\s*(?:girl|boy)|high\s+school|"
+    r"\b(?:loli(?:con)?|shota(?:con)?|underage|minors?|child(?:ren)?|childlike|"
+    r"kid(?:s)?|toddler|infant|newborn|bab(?:y|ies)|cub|preteen|"
+    r"prepubescent|teen(?:age|ager)?|jailbait|aged\s+down|age\s+regression|"
+    r"age\s*[:=]?\s*(?:[0-9]|1[0-7])|"
+    r"young\s+(?:girl|boy|woman|man)|little\s+(?:girl|boy|child)|"
+    r"school\s*(?:girl|boy)|high\s+school|middle\s+school|elementary\s+school|"
+    r"grade\s+school|kindergarten|"
     r"(?:[0-9]|1[0-7])\s*(?:years?\s+old|yo|y/o))\b",
+    re.I,
+)
+BLOCKED_CONTENT_TERMS = re.compile(
+    r"\b(?:furr(?:y|ies)|anthro(?:pomorphic)?|kemono|scal(?:ie|ies)|"
+    r"male|males|man|men|boy|boys|[1-9]\d*\s*boys?|yaoi|bara|"
+    r"futanari|futa|dickgirl|newhalf)\b",
     re.I,
 )
 
@@ -272,7 +282,11 @@ def _item(
     if "arknights" not in f"{title} {searchable_text}".casefold():
         return None
     normalized_text = re.sub(r"[_-]+", " ", f"{title} {searchable_text}")
-    if not nsfw or BLOCKED_AGE_TERMS.search(normalized_text):
+    if (
+        not nsfw
+        or BLOCKED_AGE_TERMS.search(normalized_text)
+        or BLOCKED_CONTENT_TERMS.search(normalized_text)
+    ):
         return None
     if not _is_http_url(image_url) or not _is_http_url(source_url):
         return None
